@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPuzzle — Ноутбуки | Одесса</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="live-bg"></canvas>
+    
+    <header>
+        <div class="logo">💻 SmartPuzzle</div>
+        <div style="font-size:12px;color:var(--text-dim)">📍 Одесса</div>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggle">🌙</button>
+            <button class="icon-btn" id="cart-toggle">🛒<span class="badge" id="cart-badge" style="position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;display:none"></span></button>
+        </div>
+    </header>
+
+    <main>
+        <div>
+            <div class="nav-tabs">
+                <a href="index.html" class="nav-tab">📱 Смартфоны</a>
+                <a href="laptops.html" class="nav-tab active">💻 Ноутбуки</a>
+            </div>
+
+            <section class="section">
+                <div class="section-title">🧩 Собери ноутбук <span class="badge" id="count">0</span></div>
+                
+                <div class="viewer-wrap">
+                    <div id="canvas-container"></div>
+                    <div class="price-tag" id="price">0 ₴</div>
+                </div>
+
+                <div id="controls"></div>
+
+                <div style="display:flex;gap:8px;margin-top:16px">
+                    <button class="opt-btn" id="reset" style="flex:1">🔄 Сброс</button>
+                    <button class="opt-btn" id="add-all" style="flex:1;background:var(--accent);color:#fff;border-color:var(--accent)">➕ Все в корзину</button>
+                </div>
+            </section>
+
+            <section class="section" style="margin-top:20px">
+                <div class="section-title">📦 Каталог</div>
+                <div class="catalog-grid" id="catalog"></div>
+            </section>
+        </div>
+
+        <section class="section">
+            <div class="section-title">💬 Консультант</div>
+            <div class="chat-wrap">
+                <div class="chat-messages" id="chat-msgs"></div>
+                <div class="chat-quick" id="chat-quick"></div>
+                <div class="chat-input-wrap">
+                    <input class="chat-input" id="chat-input" placeholder="Спросите про ноутбук..." />
+                    <button class="chat-send" id="chat-send">➤</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-bg" id="cart-modal">
+        <div class="modal">
+            <div style="font-size:20px;font-weight:700;margin-bottom:16px">🛒 Корзина</div>
+            <div id="cart-content"></div>
+            <div style="display:flex;gap:8px;margin-top:16px">
+                <button class="opt-btn" id="cart-close" style="flex:1">Закрыть</button>
+                <button class="opt-btn" id="cart-checkout" style="flex:1;background:var(--accent);color:#fff;border-color:var(--accent)">Оформить</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+
+    <script src="data.js"></script>
+    <script src="engine.js"></script>
+    <script src="viewer3d.js"></script>
+    <script>
+        // Переопределяем список для ноутбуков перед запуском main.js
+        document.addEventListener('DOMContentLoaded', () => {
+            window.currentList = DB.laptops;
+            // Небольшая задержка чтобы main.js успел инициализироваться
+            setTimeout(() => {
+                if(typeof refreshAll === 'function') refreshAll();
+                if(typeof renderControls === 'function') renderControls();
+            }, 100);
+        });
+    </script>
+    <script src="main.js"></script>
+</body>
+</html>
