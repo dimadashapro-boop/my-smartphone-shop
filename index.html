@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPuzzle — Конструктор Смартфонов</title>
+<style>
+  :root {
+    --bg: #f5f6fa; --surface: #ffffff; --surface-2: #f0f2f7;
+    --text: #1a1d29; --text-dim: #6b7280; --border: #e5e7eb;
+    --accent: #6366f1; --accent-2: #8b5cf6; --success: #10b981;
+    --danger: #ef4444; --radius: 14px; --shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0f1117; --surface: #1a1d29; --surface-2: #242838;
+    --text: #f1f3f9; --text-dim: #9ca3af; --border: #2d3142;
+    --accent: #818cf8; --accent-2: #a78bfa;
+    --shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); transition: background .3s, color .3s; line-height: 1.5; }
+  
+  /* Header */
+  header { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; backdrop-filter: blur(10px); }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+  .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 40px; height: 40px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; position: relative; font-size: 18px; }
+  .icon-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+  .cart-badge { position: absolute; top: -4px; right: -4px; background: var(--danger); color: white; font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  .cart-badge:empty { display: none; }
+
+  /* Layout */
+  main { max-width: 1400px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+  @media (max-width: 1024px) { main { grid-template-columns: 1fr; } }
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; }
+  .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .badge { background: var(--accent); color: white; font-size: 12px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+
+  /* Puzzle Area */
+  .puzzle-wrap { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+  @media (max-width: 720px) { .puzzle-wrap { grid-template-columns: 1fr; } }
+  .phone-svg-wrap { display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, var(--surface-2), var(--surface)); border-radius: var(--radius); position: relative; min-height: 420px; }
+  .phone-svg { width: 220px; height: 400px; }
+  .phone-svg .module { transition: all .3s; cursor: pointer; }
+  .phone-svg .module:hover { filter: brightness(1.15); }
+  .phone-svg .module.active { filter: drop-shadow(0 0 8px var(--accent)); }
+  .phone-svg text { font-family: inherit; font-size: 10px; fill: var(--text); pointer-events: none; }
+  .price-tag { position: absolute; bottom: 16px; right: 16px; background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 16px; }
+
+  /* Controls */
+  .puzzle-controls { display: flex; flex-direction: column; gap: 14px; }
+  .puzzle-group { background: var(--surface-2); border-radius: 12px; padding: 12px; }
+  .puzzle-group-title { font-size: 13px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .5px; }
+  .puzzle-options { display: flex; flex-wrap: wrap; gap: 6px; }
+  .puzzle-opt { background: var(--surface); border: 1.5px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .2s; }
+  .puzzle-opt:hover { border-color: var(--accent); }
+  .puzzle-opt.active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 2px 8px rgba(99,102,241,.3); }
+  .puzzle-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all .2s; flex: 1; }
+  .btn:hover { background: var(--border); }
+  .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+
+  /* Catalog */
+  .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; transition: all .2s; cursor: pointer; position: relative; overflow: hidden; }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent); }
+  .card-img { width: 100%; height: 140px; background: linear-gradient(135deg, var(--surface), var(--bg)); border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 56px; }
+  .card-name { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .card-specs { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; line-height: 1.6; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; }
+  .card-price { font-weight: 700; font-size: 16px; color: var(--accent); }
+  .card-add { background: var(--accent); color: white; border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .no-results { text-align: center; padding: 40px 20px; color: var(--text-dim); grid-column: 1/-1; }
+
+  /* Chat */
+  .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 120px); max-height: 700px; min-height: 500px; }
+  @media (max-width: 1024px) { .chat-wrap { height: auto; max-height: 500px; } }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 4px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 10px 14px; border-radius: 12px; max-width: 90%; font-size: 14px; animation: msgIn .3s ease; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .msg.bot { background: var(--surface-2); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.user { background: var(--accent); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.sys { background: transparent; color: var(--text-dim); font-size: 12px; align-self: center; font-style: italic; }
+  .chat-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; border-top: 1px solid var(--border); }
+  .quick-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 16px; cursor: pointer; font-size: 12px; transition: all .2s; }
+  .quick-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+  .chat-input-wrap { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .chat-input { flex: 1; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-send { background: var(--accent); color: white; border: none; border-radius: 10px; padding: 0 16px; cursor: pointer; font-weight: 600; }
+
+  /* Logic Panel & Modal */
+  .logic-panel { position: fixed; bottom: 20px; left: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; max-width: 320px; box-shadow: var(--shadow); z-index: 40; display: none; font-size: 13px; }
+  .logic-panel.open { display: block; }
+  .logic-rule { background: var(--surface-2); padding: 6px 10px; border-radius: 6px; font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--surface); border-radius: 16px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 24px; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text); color: var(--bg); padding: 10px 20px; border-radius: 10px; font-size: 14px; z-index: 200; transition: transform .3s; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-icon">📱</div><span>SmartPuzzle</span></div>
+  <div class="header-actions">
+    <button class="icon-btn" id="logicToggle" title="Логика">⚙️</button>
+    <button class="icon-btn" id="themeToggle" title="Тема">🌙</button>
+    <button class="icon-btn" id="cartToggle" title="Корзина">🛒<span class="cart-badge" id="cartBadge"></span></button>
+  </div>
+</header>
+
+<main>
+  <div>
+    <section class="section">
+      <div class="section-title">🧩 Собери телефон как пазл <span class="badge" id="matchCount">0 моделей</span></div>
+      <div class="puzzle-wrap">
+        <div class="phone-svg-wrap">
+          <svg class="phone-svg" viewBox="0 0 220 400" id="phoneSvg">
+            <rect x="10" y="10" width="200" height="380" rx="28" fill="var(--surface-2)" stroke="var(--border)" stroke-width="2"/>
+            <g class="module" data-module="screen" id="modScreen"><rect x="22" y="30" width="176" height="220" rx="12" fill="#3b82f6" opacity="0.3"/><text x="110" y="145" text-anchor="middle" font-weight="700" id="screenLabel">Экран</text></g>
+            <g class="module" data-module="cpu" id="modCpu"><rect x="70" y="260" width="80" height="40" rx="8" fill="#8b5cf6" opacity="0.3"/><text x="110" y="284" text-anchor="middle" font-weight="600" id="cpuLabel">CPU</text></g>
+            <g class="module" data-module="ram" id="modRam"><rect x="22" y="310" width="80" height="30" rx="6" fill="#10b981" opacity="0.3"/><text x="62" y="329" text-anchor="middle" font-weight="600" id="ramLabel">RAM</text></g>
+            <g class="module" data-module="camera" id="modCamera"><circle cx="175" cy="65" r="18" fill="#ef4444" opacity="0.3"/><circle cx="175" cy="65" r="10" fill="#ef4444" opacity="0.5"/><text x="175" y="100" text-anchor="middle" font-weight="600" id="camLabel">CAM</text></g>
+            <g class="module" data-module="battery" id="modBattery"><rect x="118" y="310" width="80" height="30" rx="6" fill="#f59e0b" opacity="0.3"/><text x="158" y="329" text-anchor="middle" font-weight="600" id="batLabel">BAT</text></g>
+          </svg>
+          <div class="price-tag" id="puzzlePrice">0 ₽</div>
+        </div>
+        <div class="puzzle-controls" id="puzzleControls"></div>
+      </div>
+      <div class="puzzle-actions">
+        <button class="btn" id="resetPuzzle">🔄 Сбросить правила</button>
+        <button class="btn btn-primary" id="addAllMatch">➕ Добавить все найденные</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">📱 Каталог <span class="badge" id="catalogCount">0</span></div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+  </div>
+
+  <section class="section">
+    <div class="section-title">💬 Консультант</div>
+    <div class="chat-wrap">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-quick" id="chatQuick"></div>
+      <div class="chat-input-wrap">
+        <input class="chat-input" id="chatInput" placeholder="Спросите про смартфон..." />
+        <button class="chat-send" id="chatSend">➤</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="logic-panel" id="logicPanel">
+  <div style="font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between"><span>⚙️ Логика движка</span><button class="icon-btn" style="width:24px;height:24px;font-size:12px" id="logicClose">×</button></div>
+  <div id="logicRules"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:8px;border-top:1px solid var(--border)">
+    <div style="background:var(--surface-2);padding:6px;border-radius:6px;font-size:11px">Всего<b id="statTotal" style="display:block;font-size:16px;color:var(--accent)">0</b></div>
+    <div style="background:var(--surface-2);padding:6px;border-radius:6px;font-size:11px">Осталось<b id="statLeft" style="display:block;font-size:16px;color:var(--accent)">0</b></div>
+  </div>
+  <label style="display:block;margin-top:10px;font-size:11px;color:var(--text-dim)">Seed:</label>
+  <input type="number" id="seedInput" value="42" style="width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:6px;font-family:monospace"/>
+</div>
+
+<div class="modal-bg" id="cartModal">
+  <div class="modal">
+    <div style="font-size:20px;font-weight:700;margin-bottom:16px">🛒 Корзина</div>
+    <div id="cartContent"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn" id="cartClose">Закрыть</button>
+      <button class="btn btn-primary" id="cartCheckout">Оформить</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ATOMS = {
+  phones: [
+    { id:1, name:"Redmi 12", emoji:"📱", refresh:60, cpu:"basic", ram:6, storage:128, camera:"basic", battery:5000, price:12000 },
+    { id:2, name:"Realme C55", emoji:"📱", refresh:90, cpu:"basic", ram:8, storage:128, camera:"basic", battery:5000, price:15000 },
+    { id:3, name:"Samsung A15", emoji:"📱", refresh:90, cpu:"basic", ram:6, storage:128, camera:"basic", battery:5000, price:14000 },
+    { id:4, name:"Samsung A35", emoji:"📱", refresh:120, cpu:"mid", ram:8, storage:256, camera:"ois", battery:5000, price:28000 },
+    { id:5, name:"Samsung A55", emoji:"📱", refresh:120, cpu:"mid", ram:12, storage:256, camera:"ois", battery:5000, price:38000 },
+    { id:6, name:"Xiaomi Note 13", emoji:"📱", refresh:120, cpu:"mid", ram:8, storage:256, camera:"ois", battery:5000, price:22000 },
+    { id:7, name:"Xiaomi 13T", emoji:"📱", refresh:144, cpu:"flagship", ram:12, storage:256, camera:"tele", battery:5000, price:45000 },
+    { id:8, name:"Xiaomi 14", emoji:"📱", refresh:120, cpu:"flagship", ram:12, storage:512, camera:"tele", battery:4500, price:75000 },
+    { id:9, name:"Realme 12 Pro+", emoji:"📱", refresh:120, cpu:"mid", ram:12, storage:256, camera:"tele", battery:5000, price:42000 },
+    { id:10, name:"iPhone 15", emoji:"📱", refresh:60, cpu:"flagship", ram:8, storage:256, camera:"ois", battery:4500, price:79000 },
+    { id:11, name:"iPhone 15 Pro", emoji:"📱", refresh:120, cpu:"flagship", ram:8, storage:512, camera:"tele", battery:4500, price:109000 },
+    { id:12, name:"Samsung S24", emoji:"📱", refresh:120, cpu:"flagship", ram:12, storage:256, camera:"tele", battery:4000, price:89000 },
+    { id:13, name:"Pixel 8", emoji:"📱", refresh:120, cpu:"flagship", ram:12, storage:256, camera:"ois", battery:4500, price:69000 },
+    { id:14, name:"OnePlus 12", emoji:"📱", refresh:120, cpu:"flagship", ram:12, storage:512, camera:"tele", battery:5400, price:79000 }
+  ],
+  puzzle: {
+    screen: [{value:60,label:"60 Гц",price:0},{value:90,label:"90 Гц",price:1500},{value:120,label:"120 Гц",price:4000},{value:144,label:"144 Гц",price:7000}],
+    cpu: [{value:"basic",label:"Базовый",price:0},{value:"mid",label:"Средний",price:5000},{value:"flagship",label:"Флагманский",price:20000}],
+    ram: [{value:"6/128",label:"6/128 ГБ",ram:6,storage:128,price:0},{value:"8/256",label:"8/256 ГБ",ram:8,storage:256,price:4000},{value:"12/256",label:"12/256 ГБ",ram:12,storage:256,price:8000},{value:"12/512",label:"12/512 ГБ",ram:12,storage:512,price:14000}],
+    camera: [{value:"basic",label:"Основная",price:0},{value:"ois",label:"ОИС",price:3000},{value:"tele",label:"Телевик",price:9000}],
+    battery: [{value:4500,label:"4500 мАч",price:0},{value:5000,label:"5000 мАч",price:1000},{value:6000,label:"6000 мАч",price:3000}]
+  },
+  dict: {
+    greetings: [{w:3,t:"Привет! Я помогу собрать идеальный смартфон."},{w:1,t:"Добро пожаловать! Расскажите, что важно?"}],
+    acks: [{w:3,t:"Понял вас."},{w:2,t:"Отличный выбор!"},{w:1,t:"Принял."}],
+    connectors: [{w:2,t:"Смотрите, что получилось:"},{w:1,t:"По вашим критериям нашлось:"}],
+    conflictExplain: [{w:2,t:"К сожалению, правило «{rule}» отсекло все модели."}],
+    alternatives: [{w:2,t:"Попробуйте ослабить условие — например, {alt}."}],
+    tips: [{w:2,t:"Совет: для видео лучше брать ОИС или телевик."},{w:1,t:"Для игр важен флагманский процессор и 120+ Гц."}],
+    noMatch: [{w:2,t:"По таким строгим критериям ничего не нашлось."}]
+  }
+};
+
+const state = {
+  puzzle: { screen:null, cpu:null, ram:null, camera:null, battery:null },
+  maxPrice: null, filtered: [...ATOMS.phones], cart: JSON.parse(localStorage.getItem("sp_cart")||"[]"),
+  seed: 42, theme: localStorage.getItem("sp_theme")||"light", activeModule: null, chatHistory: []
+};
+
+function mulberry32(a){return function(){a=a+0x6D2B79F5|0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function weightedPick(arr,rng){const total=arr.reduce((s,x)=>s+x.w,0);let r=rng()*total;for(const i of arr){r-=i.w;if(r<=0)return i.t}return arr[arr.length-1].t}
+function botSay(template,vars={}){const rng=mulberry32(state.seed+state.chatHistory.length);let text=typeof template==="string"?template:weightedPick(template,rng);for(const k in vars)text=text.replace("{"+k+"}",vars[k]);return text}
+
+const HARD_RULES = {
+  screen:{label:"Частота экрана",apply:(l,v)=>{if(v==null)return{l};const o=l.filter(p=>p.refresh>=v);return{l:o,reason:o.length?null:`нужно ≥${v} Гц`}}},
+  cpu:{label:"Процессор",apply:(l,v)=>{if(!v)return{l};const o=l.filter(p=>p.cpu===v);return{l:o,reason:o.length?null:`нет CPU «${v}»`}}},
+  ram:{label:"Память",apply:(l,v)=>{if(!v)return{l};const s=ATOMS.puzzle.ram.find(r=>r.value===v);if(!s)return{l};const o=l.filter(p=>p.ram>=s.ram&&p.storage>=s.storage);return{l:o,reason:o.length?null:`нет ≥${s.ram}/${s.storage}`}}},
+  camera:{label:"Камера",apply:(l,v)=>{if(!v)return{l};const t={basic:0,ois:1,tele:2};const o=l.filter(p=>t[p.camera]>=t[v]);return{l:o,reason:o.length?null:`нет камеры «${v}»`}}},
+  battery:{label:"Батарея",apply:(l,v)=>{if(v==null)return{l};const o=l.filter(p=>p.battery>=v);return{l:o,reason:o.length?null:`нет батареи ≥${v}`}}},
+  price:{label:"Бюджет",apply:(l,v)=>{if(v==null)return{l};const o=l.filter(p=>p.price<=v);return{l:o,reason:o.length?null:`в бюджете до ${v}₽ пусто`}}}
+};
+
+function applyAllRules(){
+  const log=[];let list=[...ATOMS.phones];const total=list.length;
+  for(const k in HARD_RULES){
+    const v=k==="price"?state.maxPrice:state.puzzle[k];const before=list.length;
+    const res=HARD_RULES[k].apply(list,v);list=res.list;
+    if(v!=null)log.push({rule:HARD_RULES[k].label,value:k==="price"?`≤${v}₽`:v,cut:before-list.length,conflict:res.reason});
+  }
+  state.filtered=list;return{log,total,cut:total-list.length,left:list.length};
+}
+
+function parseChat(text){
+  const t=text.toLowerCase();const changes={};let spoken=[];
+  const hz=t.match(/(\d{2,3})\s*гц/);if(hz){const v=parseInt(hz[1]);const a=[60,90,120,144];changes.screen=a.reduce((c,b)=>Math.abs(b-v)<Math.abs(c-v)?b:c);spoken.push(`экран ${changes.screen} Гц`)}
+  if(/\b(флагман|топ|мощн)\b/.test(t)){changes.cpu="flagship";spoken.push("флагманский CPU")}else if(/\b(средн|норм)\b/.test(t)){changes.cpu="mid";spoken.push("средний CPU")}else if(/\b(базов|прост)\b/.test(t)){changes.cpu="basic";spoken.push("базовый CPU")}
+  const rm=t.match(/(\d{1,2})\s*[\/\\]\s*(\d{2,3})/);if(rm){const k=`${rm[1]}/${rm[2]}`;if(ATOMS.puzzle.ram.find(r=>r.value===k)){changes.ram=k;spoken.push(`память ${k}`)}}
+  if(/\b(телевик|зум)\b/.test(t)){changes.camera="tele";spoken.push("камера с телевиком")}else if(/\b(стабилиз|оис)\b/.test(t)){changes.camera="ois";spoken.push("камера с ОИС")}else if(/\b(камер|фото|видео)/.test(t)&&!changes.camera){changes.camera="ois";spoken.push("хорошая камера")}
+  const bat=t.match(/(\d{4})\s*(мач|ma)/);if(bat){const v=parseInt(bat[1]);const a=[4500,5000,6000];changes.battery=a.reduce((c,b)=>Math.abs(b-v)<Math.abs(c-v)?b:c);spoken.push(`батарея ${changes.battery} мАч`)}
+  const pr=t.match(/до\s*(\d{2,6})\s*(руб|тыс|₽)?/);if(pr){let p=parseInt(pr[1]);if(pr[2]==="тыс"||(p<1000&&!pr[2]))p*=1000;if(p>=5000){state.maxPrice=p;spoken.push(`бюджет до ${p}₽`)}}
+  return{changes,spoken};
+}
+
+const $=id=>document.getElementById(id);
+function renderPuzzleControls(){
+  const w=$("puzzleControls");w.innerHTML="";
+  [{k:"screen",t:"📺 Экран"},{k:"cpu",t:"⚡ Процессор"},{k:"ram",t:"💾 Память"},{k:"camera",t:"📷 Камера"},{k:"battery",t:"🔋 Батарея"}].forEach(g=>{
+    const d=document.createElement("div");d.className="puzzle-group";d.innerHTML=`<div class="puzzle-group-title">${g.t}</div>`;
+    const o=document.createElement("div");o.className="puzzle-options";
+    ATOMS.puzzle[g.k].forEach(opt=>{
+      const b=document.createElement("button");b.className="puzzle-opt"+(state.puzzle[g.k]===opt.value?" active":"");b.textContent=opt.label;
+      b.onclick=()=>{state.puzzle[g.k]=state.puzzle[g.k]===opt.value?null:opt.value;state.activeModule=g.k;updateAll("puzzle")};
+      o.appendChild(b);
+    });
+    d.appendChild(o);w.appendChild(d);
+  });
+}
+function renderPhone(){
+  const m={screen:{el:$("modScreen"),lbl:$("screenLabel"),v:state.puzzle.screen,f:v=>v?`${v} Гц`:"Экран"},cpu:{el:$("modCpu"),lbl:$("cpuLabel"),v:state.puzzle.cpu,f:v=>{const o=ATOMS.puzzle.cpu.find(x=>x.value===v);return o?o.label:"CPU"}},ram:{el:$("modRam"),lbl:$("ramLabel"),v:state.puzzle.ram,f:v=>v||"RAM"},camera:{el:$("modCamera"),lbl:$("camLabel"),v:state.puzzle.camera,f:v=>{const o=ATOMS.puzzle.camera.find(x=>x.value===v);return o?o.label:"CAM"}},battery:{el:$("modBattery"),lbl:$("batLabel"),v:state.puzzle.battery,f:v=>v?`${v} мАч`:"BAT"}};
+  for(const k in m){const x=m[k];x.el.classList.toggle("active",x.v!=null);const r=x.el.querySelector("rect,circle");if(r)r.setAttribute("opacity",x.v!=null?"0.85":"0.3");x.lbl.textContent=x.f(x.v)}
+}
+function calcPrice(){let s=0;for(const k in state.puzzle){const v=state.puzzle[k];if(v==null)continue;const o=ATOMS.puzzle[k].find(x=>x.value===v);if(o)s+=o.price}return s}
+function renderCatalog(){
+  const g=$("catalogGrid");g.innerHTML="";
+  if(state.filtered.length===0){g.innerHTML=`<div class="no-results">😕 Ничего не нашлось. Ослабьте условия.</div>`;$("catalogCount").textContent="0";return}
+  $("catalogCount").textContent=state.filtered.length;
+  state.filtered.forEach(p=>{
+    const c=document.createElement("div");c.className="card";
+    const cl={basic:"Основная",ois:"ОИС",tele:"Телевик"}[p.camera];const pl={basic:"Базовый",mid:"Средний",flagship:"Флагман"}[p.cpu];
+    c.innerHTML=`<div class="card-img">${p.emoji}</div><div class="card-name">${p.name}</div><div class="card-specs">${p.refresh} Гц · ${pl}<br>${p.ram}/${p.storage} ГБ · ${cl}<br>${p.battery} мАч</div><div class="card-footer"><div class="card-price">${p.price.toLocaleString()} ₽</div><button class="card-add" data-id="${p.id}">В корзину</button></div>`;
+    c.querySelector(".card-add").onclick=e=>{e.stopPropagation();addToCart(p.id)};
+    c.onclick=()=>addMsg("bot",`${p.name} — отличный выбор! ${p.refresh} Гц, ${pl}, ${cl}, ${p.battery} мАч.`);
+    g.appendChild(c);
+  });
+}
+function renderLogic(){
+  const res=applyAllRules();const r=$("logicRules");r.innerHTML="";
+  if(res.log.length===0)r.innerHTML=`<div style="color:var(--text-dim);font-size:12px">Правила не заданы.</div>`;
+  else res.log.forEach(l=>{const d=document.createElement("div");d.className="logic-rule";d.innerHTML=`<span>${l.rule}: <b>${l.value}</b></span><span>−${l.cut}</span>`;r.appendChild(d);if(l.conflict){const c=document.createElement("div");c.style.cssText="font-size:11px;color:var(--danger);padding:2px 10px";c.textContent="⚠ "+l.conflict;r.appendChild(c)}});
+  $("statTotal").textContent=res.total;$("statLeft").textContent=res.left;$("matchCount").textContent=`${res.left} моделей`;
+}
+function renderCart(){
+  const b=$("cartBadge");b.textContent=state.cart.length||"";const c=$("cartContent");
+  if(state.cart.length===0){c.innerHTML=`<div style="text-align:center;padding:40px;color:var(--text-dim)">Корзина пуста</div>`;return}
+  let t=0;c.innerHTML=state.cart.map((id,i)=>{const p=ATOMS.phones.find(x=>x.id===id);if(!p)return"";t+=p.price;return`<div class="cart-item"><div><div style="font-weight:600">${p.emoji} ${p.name}</div><div style="color:var(--accent);font-weight:700">${p.price.toLocaleString()} ₽</div></div><button class="cart-item-rm" data-i="${i}" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:18px">×</button></div>`}).join("");
+  c.innerHTML+=`<div style="margin-top:16px;padding-top:16px;border-top:2px solid var(--border);display:flex;justify-content:space-between;font-size:18px;font-weight:700"><span>Итого:</span><span>${t.toLocaleString()} ₽</span></div>`;
+  c.querySelectorAll(".cart-item-rm").forEach(b=>{b.onclick=()=>{state.cart.splice(parseInt(b.dataset.i),1);saveCart();renderCart()}});
+}
+function saveCart(){localStorage.setItem("sp_cart",JSON.stringify(state.cart))}
+function addToCart(id){state.cart.push(id);saveCart();renderCart();toast("Добавлено в корзину")}
+function toast(t){const x=$("toast");x.textContent=t;x.classList.add("show");setTimeout(()=>x.classList.remove("show"),2000)}
+
+function updateAll(src){
+  renderPhone();const res=applyAllRules();renderLogic();renderCatalog();
+  $("puzzlePrice").textContent=calcPrice().toLocaleString()+" ₽";
+  if(src==="puzzle"&&state.activeModule){
+    const v=state.puzzle[state.activeModule];
+    if(v!=null){
+      const rule=HARD_RULES[state.activeModule];const log=res.log.find(l=>l.rule===rule.label);
+      if(log&&log.conflict){const alt=botSay(ATOMS.dict.alternatives,{alt:suggestAlt(state.activeModule)});addMsg("bot",`${botSay(ATOMS.dict.acks)} ${botSay(ATOMS.dict.conflictExplain,{rule:rule.label})} ${alt}`)}
+      else if(res.left>0){addMsg("bot",`${botSay(ATOMS.dict.acks)} ${botSay(ATOMS.dict.connectors)} ${res.left} моделей. Топ — ${state.filtered[0].name}.`)}
+      else addMsg("bot",botSay(ATOMS.dict.noMatch));
+    }
+  }
+}
+function suggestAlt(k){const idx={screen:[60,90,120,144],cpu:["basic","mid","flagship"],ram:["6/128","8/256","12/256","12/512"],camera:["basic","ois","tele"],battery:[4500,5000,6000]}[k];const cur=state.puzzle[k];const i=idx.indexOf(cur);if(i>0){const l=idx[i-1];const o=ATOMS.puzzle[k].find(x=>x.value===l);return o?o.label:l}return "сбросить это условие"}
+
+function addMsg(w,t){const wr=$("chatMessages");const d=document.createElement("div");d.className="msg "+w;d.textContent=t;wr.appendChild(d);wr.scrollTop=wr.scrollHeight;state.chatHistory.push({w,t})}
+function handleChat(text){
+  if(!text.trim())return;addMsg("user",text);
+  const{changes,spoken}=parseChat(text);let applied=0;
+  for(const k in changes){if(state.puzzle[k]!==changes[k]){state.puzzle[k]=changes[k];applied++}}
+  if(applied>0){updateAll("chat");addMsg("bot",`${botSay(ATOMS.dict.acks)} ${spoken.join(", ")}. ${botSay(ATOMS.dict.connectors)} ${state.filtered.length} моделей.`);if(state.filtered.length===0)addMsg("bot",botSay(ATOMS.dict.noMatch))}
+  else{
+    if(/привет|здрав|добр/.test(text.toLowerCase()))addMsg("bot",botSay(ATOMS.dict.greetings));
+    else if(/сброс|очист|заново/.test(text.toLowerCase())){resetPuzzle();addMsg("bot","Сбросил все правила.")}
+    else if(/совет|подскаж/.test(text.toLowerCase()))addMsg("bot",botSay(ATOMS.dict.tips));
+    else addMsg("bot","Попробуйте конкретнее: частота (120 гц), память (8/256), камера (стабилизация), батарея (5000) или бюджет (до 30000).");
+  }
+}
+function resetPuzzle(){state.puzzle={screen:null,cpu:null,ram:null,camera:null,battery:null};state.maxPrice=null;renderPuzzleControls();updateAll()}
+
+function init(){
+  document.documentElement.setAttribute("data-theme",state.theme);$("themeToggle").textContent=state.theme==="dark"?"☀️":"🌙";
+  $("themeToggle").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",state.theme);$("themeToggle").textContent=state.theme==="dark"?"☀️":"🌙";localStorage.setItem("sp_theme",state.theme)};
+  $("seedInput").value=state.seed;$("seedInput").oninput=e=>{state.seed=parseInt(e.target.value)||0};
+  renderPuzzleControls();
+  document.querySelectorAll(".phone-svg .module").forEach(m=>{m.onclick=()=>{const k=m.dataset.module;state.activeModule=k;const o=ATOMS.puzzle[k];const c=state.puzzle[k];const i=o.findIndex(x=>x.value===c);state.puzzle[k]=c===o[o.length-1].value?null:o[(i+1)%o.length].value;renderPuzzleControls();updateAll("puzzle")}});
+  $("resetPuzzle").onclick=()=>{resetPuzzle();addMsg("sys","Правила сброшены")};
+  $("addAllMatch").onclick=()=>{if(state.filtered.length===0){toast("Нечего добавлять");return}state.filtered.forEach(p=>state.cart.push(p.id));saveCart();renderCart();toast(`Добавлено ${state.filtered.length} моделей`)};
+  $("logicToggle").onclick=()=>$("logicPanel").classList.toggle("open");$("logicClose").onclick=()=>$("logicPanel").classList.remove("open");
+  $("cartToggle").onclick=()=>{renderCart();$("cartModal").classList.add("open")};$("cartClose").onclick=()=>$("cartModal").classList.remove("open");
+  $("cartCheckout").onclick=()=>{if(state.cart.length===0){toast("Корзина пуста");return}toast("Заказ оформлен! 🎉");state.cart=[];saveCart();renderCart();$("cartModal").classList.remove("open")};
+  $("cartModal").onclick=e=>{if(e.target===$("cartModal"))$("cartModal").classList.remove("open")};
+  $("chatSend").onclick=()=>{const v=$("chatInput").value;$("chatInput").value="";handleChat(v)};$("chatInput").onkeydown=e=>{if(e.key==="Enter")$("chatSend").click()};
+  ["120 гц и хорошая камера","до 30000 рублей","флагман с телевиком","большая батарея 5000 мач","базовый до 15000","сброс"].forEach(q=>{const b=document.createElement("button");b.className="quick-btn";b.textContent=q;b.onclick=()=>handleChat(q);$("chatQuick").appendChild(b)});
+  updateAll();addMsg("bot",botSay(ATOMS.dict.greetings)+" Кликайте по модулям или пишите в чат.");
+}
+init();
+</script>
+</body>
+</html>
